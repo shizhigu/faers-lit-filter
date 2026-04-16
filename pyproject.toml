@@ -92,3 +92,4 @@ target-version = ["py310", "py311", "py312"]
 testpaths = ["tests"]
 python_files = "test_*.py"
 addopts = "-v --tb=short"
+pythonpath = ["."]
