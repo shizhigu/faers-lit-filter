@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Data: FAERS 2015-2025](https://img.shields.io/badge/data-FAERS%202015--2025-green.svg)](https://fis.fda.gov/extensions/FPD-QDE-FAERS/)
-[![Reproducible](https://img.shields.io/badge/reproducible-yes-brightgreen.svg)](https://github.com/shizhigu97/faers-lit-filter#reproducibility)
+[![Reproducible](https://img.shields.io/badge/reproducible-yes-brightgreen.svg)](https://github.com/shizhigu/faers-lit-filter#reproducibility)
 
 ---
 
@@ -61,7 +61,7 @@ Entire analysis reproduces from raw FAERS quarterly ASCII files using only publi
 
 ```bash
 # 1. Install
-git clone https://github.com/shizhigu97/faers-lit-filter
+git clone https://github.com/shizhigu/faers-lit-filter
 cd faers-lit-filter
 pip install -e ".[dev]"
 
