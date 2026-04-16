@@ -1,0 +1,94 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "faers-lit-filter"
+version = "1.0.0"
+description = "A two-field correction for litigation-sourced reporting in FAERS disproportionality analysis"
+readme = "README.md"
+license = {file = "LICENSE"}
+authors = [
+    {name = "REPLACE WITH YOUR NAME", email = "REPLACE WITH YOUR EMAIL"},
+]
+keywords = [
+    "pharmacovigilance",
+    "faers",
+    "disproportionality",
+    "drug-safety",
+    "stimulated-reporting",
+    "mdl",
+    "reporting-bias",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Healthcare Industry",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0.0,<4.0",
+    "numpy>=1.24.0,<3.0",
+    "scipy>=1.10.0,<2.0",
+    "requests>=2.28.0,<3.0",
+    "matplotlib>=3.7.0,<4.0",
+    "tqdm>=4.65.0,<5.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.5",
+    "black>=24.0",
+    "mypy>=1.8",
+    "pre-commit>=3.5",
+]
+docs = [
+    "mkdocs-material>=9.5",
+    "mkdocstrings[python]>=0.24",
+]
+
+[project.urls]
+Homepage = "https://github.com/REPLACE/faers-lit-filter"
+Repository = "https://github.com/REPLACE/faers-lit-filter"
+Issues = "https://github.com/REPLACE/faers-lit-filter/issues"
+Paper = "https://doi.org/10.5281/zenodo.REPLACE"
+
+[project.scripts]
+faers-download = "src.pipeline.core_pipeline:main"
+faers-filter = "src.pipeline.stimulated_filter:main"
+faers-figures = "src.plotting.make_figures:main"
+
+[tool.setuptools]
+package-dir = {"" = "."}
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311", "py312"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+addopts = "-v --tb=short"

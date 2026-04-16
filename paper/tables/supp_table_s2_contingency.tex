@@ -1,0 +1,46 @@
+% Supplementary Table S2 — Full 2x2 contingency tables for Figure 4 pairs
+\begin{table}[h!]
+\centering
+\footnotesize
+\caption{Supplementary Table S2. Full $2 \times 2$ contingency tables for
+the 10 drug-reaction pairs shown in Figure 4, before and after two-field
+filter application. $a$ = drug + reaction; $b$ = drug + other reaction;
+$c$ = other drug + reaction; $d$ = other drug + other reaction.
+$N$ (total unique reports) = 15{,}193{,}248 raw, 14{,}663{,}083 after filter.}
+\label{tab:contingency}
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Raw FAERS} & \multicolumn{3}{c}{After filter} & \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+Drug & Reaction & $a$ & $b$ & PRR & $a$ & $b$ & PRR & $\Delta$ PRR \\
+\midrule
+\multicolumn{9}{l}{\emph{Active JPML MDL}} \\
+Medroxyprogesterone     & Meningioma               & 1{,}676 & 2{,}754  & 2036 & 86   & 1{,}988  & 193  & $-$90.5\% \\
+Tenofovir Disoproxil    & Bone Density Decreased   & 5{,}329 & 14{,}067 & 1455 & 20   & 8{,}240  & 22   & $-$98.5\% \\
+Tenofovir Disoproxil    & Chronic Kidney Disease   & 3{,}951 & 15{,}445 & 210  & 45   & 8{,}215  & 11   & $-$94.8\% \\
+Risperidone             & Gynaecomastia            & 2{,}829 & 8{,}551  & 975  & 703  & 7{,}885  & 333  & $-$65.8\% \\
+Pentosan Polysulfate    & Maculopathy              & 658     & 1{,}498  & 5122 & 166  & 942     & 4459 & $-$12.9\% \\
+\midrule
+\multicolumn{9}{l}{\emph{Non-litigated (control)}} \\
+Mircera (PEG-epoetin)   & Drug Hypersensitivity    & 1{,}130 & 2{,}147  & 76   & 1{,}130 & 2{,}145  & 75   & $-$1.3\% \\
+Palbociclib             & Second Primary Malignancy & 211    & 17{,}618 & 27   & 211   & 17{,}614 & 26   & $-$3.7\% \\
+Vedolizumab             & Pregnancy                & 725    & 10{,}820 & 56   & 724   & 10{,}810 & 56   & $-$0.0\% \\
+Infliximab              & Lupus-like Syndrome      & 371    & 27{,}304 & 20   & 371   & 27{,}290 & 20   & $-$0.0\% \\
+Ruxolitinib             & Squamous Cell Carcinoma  & 117    & 19{,}279 & 16   & 117   & 19{,}275 & 16   & $-$0.0\% \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+
+\footnotesize
+\emph{Interpretation.} For MDL drugs, the numerator cell $a$ drops
+substantially after filter application, and $b$ (drug total) also drops
+(because stimulated reports are removed from drug totals as well). The
+PRR itself depends on the relative drop in $a$ versus $b$. For
+Pentosan Polysulfate + Maculopathy (Elmiron), only 13\% of the PRR signal
+is removed even though 75\% of reports are, because the stimulated
+reports disproportionately affected both cells equally. This illustrates
+that ``\% $n$ drop'' and ``\% PRR drop'' are distinct quantities; the filter's
+impact is most visible on $n$ for high-cascade drugs, and most visible on
+PRR for drugs where stimulated reports concentrated on the specific
+reaction. Both metrics are reported.
+\end{table}

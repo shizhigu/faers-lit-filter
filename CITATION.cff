@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software or the derived blacklist, please cite it as below."
+title: "FAERS Litigation-Reporting Filter: A Two-Field Correction for Disproportionality Analysis"
+version: "1.0.0"
+date-released: "2026-04-16"
+authors:
+  - family-names: "[Surname]"
+    given-names: "[Given Name]"
+    orcid: "https://orcid.org/0000-0000-0000-0000"
+type: software
+repository-code: "https://github.com/yourname/faers-lit-filter"
+url: "https://doi.org/10.5281/zenodo.xxxxxxx"
+abstract: >
+  The FDA Adverse Event Reporting System (FAERS) contains law-firm-sourced
+  reports identifiable via two public fields: RPSR.rpsr_cod='LIT' and
+  DEMO.occp_cod='LW'. Across 44 quarters of data (2015-2025), these flags
+  capture 530,165 primaryids (3.5% of 15M deduplicated cases). Removing these
+  reports reduces observed disproportionality signals for drugs in active
+  multidistrict litigation (MDL) by a median of 87% (IQR 60-99%), while
+  affecting non-litigated drugs by less than 1%. This two-field filter should
+  be standard preprocessing in FAERS disproportionality analysis.
+keywords:
+  - pharmacovigilance
+  - FAERS
+  - disproportionality analysis
+  - stimulated reporting
+  - drug safety
+  - multidistrict litigation
+  - PRR
+  - reporting bias
+license: MIT

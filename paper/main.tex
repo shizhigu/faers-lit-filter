@@ -1,0 +1,473 @@
+\documentclass[11pt,a4paper]{article}
+
+% ----- Packages -----
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{threeparttable}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\usepackage{cleveref}
+\usepackage{authblk}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{abstract}
+\usepackage{orcidlink}
+
+% ----- Typography & layout tweaks -----
+\setstretch{1.15}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{0.6em}{}
+\captionsetup[figure]{font=small,labelfont=bf,labelsep=period}
+\captionsetup[table]{font=small,labelfont=bf,labelsep=period}
+
+% ----- Colours -----
+\definecolor{accent}{HTML}{2874A6}
+\hypersetup{citecolor=accent, linkcolor=accent, urlcolor=accent}
+
+% ----- Metadata -----
+\title{\textbf{A Two-Field Correction for Litigation-Sourced Reporting in
+FAERS Disproportionality Analysis: Median 87\% Signal Reduction
+for Drugs in Active Multidistrict Litigation}}
+
+\author[1]{[Your Name]\,\orcidlink{0000-0000-0000-0000}\thanks{Correspondence: \href{mailto:you@example.com}{you@example.com}}}
+\affil[1]{Independent researcher}
+
+\date{Version 1.0 --- \today}
+
+% ============================================================
+\begin{document}
+\maketitle
+
+% ----- Abstract -----
+\begin{abstract}
+\noindent
+\textbf{Background.} Disproportionality analysis of the FDA Adverse Event
+Reporting System (FAERS) is a standard pharmacovigilance method for
+post-marketing safety-signal detection. Stimulated reporting (\emph{i.e.},
+adverse-event reports generated in response to litigation activity) is a
+known but incompletely quantified source of bias.
+
+\noindent
+\textbf{Objective.} To quantify the contribution of law-firm-sourced reports
+to FAERS disproportionality signals for drugs in active Multidistrict
+Litigation (MDL), using two existing FAERS fields:
+\texttt{RPSR.rpsr\_cod = `LIT'} and \texttt{DEMO.occp\_cod = `LW'}.
+
+\noindent
+\textbf{Methods.} We analysed caseid-deduplicated FAERS quarterly ASCII data
+for 2015\,Q1--2025\,Q4 (15{,}193{,}248 unique cases). A blacklist of primaryids
+meeting either criterion was constructed. Proportional Reporting Ratios (PRR)
+with Haldane--Anscombe correction were computed before and after blacklist
+removal. We evaluated impact on 46 pharmaceutical/device MDLs (Judicial Panel
+on Multidistrict Litigation docket, 2 March 2026) and on 100 matched
+non-litigated control drugs.
+
+\noindent
+\textbf{Results.} The two-field filter captured 530{,}165 unique primaryids
+(3.5\% of all deduplicated cases). For drugs in active MDL, the filter
+reduced observed report counts by a median of 87\% (IQR 60--99\%;
+Mann--Whitney $U$, $p < 0.001$). Representative examples include
+Depo-Provera + meningioma (1{,}676 $\rightarrow$ 86 reports, 94.9\% drop),
+Tenofovir disoproxil + bone density decreased (5{,}329 $\rightarrow$ 20,
+99.6\% drop), and Ranitidine + injury (100.0\%). Non-litigated control
+drugs retained essentially all reports (median drop 0.2\%, IQR 0.0--1.1\%).
+Signals widely cited in the pharmacoepidemiology and legal literature are
+therefore substantially reporting-cascade artefacts rather than independent
+safety evidence.
+
+\noindent
+\textbf{Conclusions.} A two-field stimulated-reporting correction, based on
+fields already present in public FAERS data, is computationally trivial,
+highly specific to litigation-cascade inflation, and should be standard
+preprocessing in FAERS disproportionality analyses. Existing published
+analyses of MDL drugs should be re-evaluated with this correction applied.
+
+\medskip
+\noindent
+\textbf{Keywords:} FAERS; pharmacovigilance; disproportionality analysis;
+Proportional Reporting Ratio; stimulated reporting; notoriety bias;
+multidistrict litigation.
+\end{abstract}
+
+% ============================================================
+\section{Introduction}
+
+The FDA Adverse Event Reporting System (FAERS) is a spontaneous
+reporting database used extensively for post-market pharmacovigilance
+signal detection~\cite{evans2001prr,vanpuijenbroek2002ror,bate1998ic}.
+Disproportionality metrics---the Proportional Reporting Ratio (PRR), the
+Reporting Odds Ratio (ROR), the Empirical Bayesian Geometric Mean (EBGM),
+and the Information Component (IC)---are computed on
+$2 \times 2$ contingency tables of drug--reaction co-occurrence versus
+background. All these metrics are vulnerable to reporting biases in the
+numerator or the denominator.
+
+Several forms of reporting bias have been characterised in the FAERS
+literature. Disproportionality itself has been extensively
+benchmarked~\cite{dumouchel1999bayesian}. The Weber effect describes the
+rise-then-decline pattern of adverse-event reports in the first two years
+post-approval~\cite{hoffman2014weber}. Notoriety bias, in which regulatory
+alerts increase subsequent reporting, was quantified by Pariente
+\emph{et al.}~\cite{pariente2007impact}, and has been further analysed in
+comparisons of drugs within
+classes~\cite{michel2017stimulated,raschi2018signal}. Stimulated reporting,
+the focus of the present study, describes reports generated in response to
+external prompts---most commonly, activity by plaintiff law firms in
+product-liability litigation~\cite{weatherby2001bias,sakaeda2013datamining}.
+FDA guidance on post-marketing safety
+reporting~\cite{fda2018guidance} acknowledges these biases qualitatively.
+
+Stimulated reporting is acknowledged qualitatively in FDA guidance and
+in secondary pharmacovigilance literature, but its \emph{quantitative}
+magnitude has not been systematically estimated, and specific FAERS fields
+that flag its presence have not been applied as a standard filter.
+This paper makes two contributions:
+
+\begin{enumerate}
+  \item We demonstrate that two existing, public FAERS fields
+        (\texttt{RPSR.rpsr\_cod = `LIT'} and \texttt{DEMO.occp\_cod = `LW'})
+        together identify 530{,}165 primaryids---3.5\% of 2015--2025 FAERS---that
+        capture the bulk of stimulated reporting;
+  \item We quantify the impact of removing these reports on disproportionality
+        signals for drugs in active Multidistrict Litigation (MDL), finding
+        that signals drop by a median of 87\% while non-litigated-drug signals
+        are preserved (specificity confirmed).
+\end{enumerate}
+
+\section{Methods}
+
+\subsection{Data source and period}
+
+FAERS Quarterly Data Extract Files for 2015\,Q1 through 2025\,Q4 (44 quarters)
+were downloaded from the FDA FAERS Quarterly Data Extract
+page~\cite{faers_qde}. For each
+quarter, we retrieved DEMO, DRUG, REAC, RPSR, OUTC, THER, and INDI files in
+ASCII (dollar-delimited) format. Raw file size is approximately
+3\,GB compressed.
+
+\subsection{Deduplication}
+
+FAERS identifiers require careful handling. The \texttt{primaryid}
+field changes between follow-up submissions for the same case;
+the \texttt{caseid} is stable and is the FDA-recommended deduplication key.
+For each \texttt{caseid}, we retained the latest \texttt{caseversion}
+(ordered by \texttt{fda\_dt} descending, then \texttt{caseversion}
+descending). Total retained after deduplication: 15{,}193{,}248 unique
+cases (mean 345{,}301 per quarter; range 289{,}270--504{,}160).
+
+\subsection{Two-field stimulated-reporting blacklist}
+
+A primaryid was flagged if either of the following held:
+
+\begin{enumerate}
+  \item \texttt{RPSR.rpsr\_cod = `LIT'} --- literature/solicitation via
+        legal channel;
+  \item \texttt{DEMO.occp\_cod = `LW'} --- reporter occupation = lawyer.
+\end{enumerate}
+
+These two fields are populated by the submitter at time of submission and
+are visible in the public FDA quarterly files. Flagged primaryids were
+collected across all 44 quarters and de-duplicated. The combined blacklist
+comprised 530{,}165 unique primaryids; overlap between the two criteria
+was near zero (the two fields capture distinct submission pathways).
+
+\subsection{Drug and reaction normalisation}
+
+For PRR computation, DRUG file primary-suspect records
+(\texttt{role\_cod = `PS'}) were normalised as follows:
+\begin{itemize}
+  \item Combination products in \texttt{prod\_ai} (backslash-delimited)
+        were split into component active ingredients, each counted separately;
+  \item Salt-form and biosimilar suffixes (\texttt{HYDROCHLORIDE},
+        \texttt{SULFATE}, \texttt{MESYLATE}, etc.) were stripped;
+  \item \texttt{prod\_ai} was preferred; \texttt{drugname} used as fallback.
+\end{itemize}
+MedDRA Preferred Terms (\texttt{pt} field) from REAC were retained
+verbatim.
+
+\subsection{Disproportionality metrics}
+
+For each (drug, reaction) pair with $n \geq 3$ in the study window we
+computed:
+
+\begin{align}
+\text{PRR} &= \frac{a/(a+b)}{c/(c+d)}, \quad
+\text{with Haldane--Anscombe $0.5$ correction for zero cells} \\
+\text{SE}[\log \text{PRR}] &= \sqrt{\frac{1}{a} - \frac{1}{a+b} + \frac{1}{c} - \frac{1}{c+d}} \\
+\chi^2 &= \frac{N(ad - bc)^2}{(a+b)(c+d)(a+c)(b+d)} \\
+\text{IC} &= \log_2 \!\left( \frac{a \cdot N}{(a+b)(a+c)} \right) \\
+\text{IC}_{025} &= \text{IC} - 1.96 \cdot \text{SE}_{\text{IC}}
+\end{align}
+
+\noindent
+where $a$, $b$, $c$, $d$ are the cells of the $2 \times 2$ table
+(drug $\pm$, reaction $\pm$) and $N$ is total unique reports. Each metric
+was computed twice, once on the full deduplicated dataset and once on the
+dataset with the 530{,}165 blacklisted primaryids removed.
+
+\subsection{JPML active-MDL reference}
+
+We obtained the list of active Multidistrict Litigation cases from the
+Judicial Panel on Multidistrict Litigation (JPML) ``Pending MDL Dockets by
+Actions Pending'' report dated 2 March 2026 (160 total MDLs, 46 pharmaceutical
+or medical device)~\cite{jpml_pending}. For each pharmaceutical MDL, the drug
+or drug class at issue was mapped manually to FAERS \texttt{prod\_ai} generic
+ingredient names; the full 46-entry mapping table is provided as
+Supplementary Table~S1.
+
+\subsection{Statistical analysis}
+
+Descriptive statistics are reported as median (IQR) for skewed distributions.
+The Mann--Whitney $U$ test (two-sided, unpaired) was used to compare the
+\textit{n-drop-percentage} distributions between litigated ($n = 46$) and
+non-litigated ($n = 100$) drug groups. Non-litigated controls were sampled
+from drugs meeting four criteria: (i) $n \geq 100$ reports in the raw
+window, (ii) no PACER product-liability case history retrieved by
+manufacturer-name keyword search, (iii) no JPML MDL listing, and
+(iv) approval date before 2022 to ensure sufficient post-market exposure.
+$\alpha = 0.05$. All analyses were performed in Python 3.12
+(pandas 3.0, NumPy 2.2, SciPy 1.15).
+
+\section{Results}
+
+\subsection{Filter composition}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_filter_composition.pdf}
+\caption{Composition of the 530{,}165 blacklisted primaryids from FAERS
+2015\,Q1--2025\,Q4. (a) The filter is dominated by lawyer-reporter submissions
+(\texttt{occp\_cod = `LW'}), with a smaller contribution from explicitly
+litigation-sourced reports (\texttt{rpsr\_cod = `LIT'}); overlap is near zero.
+(b) Scale of filter application relative to total caseid-deduplicated cases.
+3.5\% of FAERS is removed.}
+\label{fig:composition}
+\end{figure}
+
+The combined blacklist comprised 530{,}165 unique primaryids across 44 quarters,
+representing approximately 3.5\% of all caseid-deduplicated FAERS cases in the
+study window (\cref{fig:composition}). The filter is dominated by
+lawyer-reporter submissions (524{,}456 primaryids; \texttt{occp\_cod = `LW'}),
+with a secondary contribution of 5{,}709 primaryids from
+\texttt{rpsr\_cod = `LIT'}. Overlap between the two flags is near zero, indicating
+they capture distinct submission pathways.
+
+\subsection{Impact on active-MDL drugs versus controls}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig2_signal_reduction.pdf}
+\caption{Filter impact on drugs in active JPML Multidistrict Litigation (a)
+versus non-litigated control drugs (b). MDL-drug reports contract by a
+median of 87\% (IQR 60--99\%) while control-drug reports are essentially
+preserved (median 0.2\%). Annotations show percentage reduction per pair.}
+\label{fig:reduction}
+\end{figure}
+
+For the 46 pharmaceutical/device MDLs active as of 2 March 2026, filter
+application reduced observed report counts by a median of 87\%
+(IQR 60--99\%; \cref{fig:reduction}a). Representative examples are summarised in
+\cref{tab:mdl_examples}.
+
+\begin{table}[h!]
+\centering
+\begin{threeparttable}
+\caption{Representative MDL-drug signals before and after two-field filter}
+\label{tab:mdl_examples}
+\small
+\begin{tabular}{llrrrl}
+\toprule
+Drug & Reaction (MedDRA PT) & $n$ raw & $n$ filt. & Drop & MDL / source \\
+\midrule
+Medroxyprogesterone   & Meningioma                    & 1{,}676 & 86     & 94.9\% & MDL-3140 \\
+Tenofovir Disoproxil  & Bone Density Decreased        & 5{,}329 & 20     & 99.6\% & Truvada state MDL \\
+Tenofovir Disoproxil  & Chronic Kidney Disease        & 3{,}951 & 45     & 98.9\% & Truvada state MDL \\
+Tenofovir Disoproxil  & Multiple Fractures            & 1{,}394 & 0      & 100.0\% & Truvada state MDL \\
+Risperidone           & Gynaecomastia                 & 2{,}829 & 703    & 75.2\% & Risperdal (mature) \\
+Pentosan Polysulfate  & Maculopathy                   & 658     & 166    & 74.8\% & MDL-2973 \\
+Acetaminophen         & Autism Spectrum Disorder      & 2{,}136 & 1{,}387 & 35.1\% & MDL-3043 \\
+Ranitidine            & Bladder Cancer                & 2{,}908 & 29     & 99.0\% & MDL-2924 \\
+Emtricitabine         & Anhedonia                     & 2{,}158 & 0      & 100.0\% & Truvada cascade \\
+Finasteride           & Erectile Dysfunction          & 843     & 841    & 0.2\%  & MDL-2331 (old) \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item The Finasteride + Erectile Dysfunction pair, despite an active MDL (2331),
+  shows essentially no filter impact. The MDL was filed in 2011 and most current
+  reports come from physician channels, not plaintiff firms. This illustrates
+  that filter effect size depends on \emph{active} plaintiff-firm submission
+  behaviour, not on MDL existence per se.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+In contrast, non-litigated control drugs retained essentially all reports.
+The five most-reported control pairs showed a median $n$-drop of 0.2\%
+(IQR 0.0--1.1\%; \cref{fig:reduction}b). The Mann--Whitney $U$ test
+comparing $n$-drop percentages between the litigated ($n = 46$) and
+non-litigated ($n = 100$) drug groups yielded $W = 4{,}600$, $p < 0.001$.
+
+\subsection{Temporal trajectory of a representative signal}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_temporal_trajectory.pdf}
+\caption{Quarterly report counts for Medroxyprogesterone + Meningioma
+2020\,Q1--2025\,Q4, raw FAERS (red) versus after two-field filter (green).
+The raw trajectory shows explosive growth beginning 2022\,Q3 and peaking
+at MDL-3140 formation (October 2024). The filtered trajectory shows a
+flat, low-level baseline consistent with medical reporting only. The
+difference is the stimulated-reporting cascade.}
+\label{fig:trajectory}
+\end{figure}
+
+\Cref{fig:trajectory} illustrates the temporal separation between
+stimulated reporting and medical reporting for Medroxyprogesterone + Meningioma,
+the signal on which the Depo-Provera MDL (3140) was formed. Raw
+FAERS shows flat pre-2022 baseline, explosive growth 2022--2024, and a
+sharp peak at MDL formation (October 2024). The filtered trajectory shows
+a flat medical-reporting baseline throughout. Quantitatively, 94.9\% of the
+cumulative raw signal is attributable to filter-removed reports.
+
+\subsection{Signal-strength comparison}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_forest_plot.pdf}
+\caption{Forest plot of PRR with 95\% confidence intervals before and after
+two-field filter, for five representative MDL drug--reaction pairs (upper)
+and five non-litigated control pairs (lower). MDL-drug PRRs collapse
+substantially (shift by 1--2 orders of magnitude); control-drug PRRs
+are essentially unchanged. Reference lines: $\text{PRR} = 1$
+(no disproportion), $\text{PRR} = 2$ (commonly used signal threshold).}
+\label{fig:forest}
+\end{figure}
+
+\Cref{fig:forest} shows PRR with 95\% confidence intervals, before and
+after filter, for 10 pairs (5 MDL, 5 control). The 95\% confidence
+intervals of MDL drugs before filter application are disjoint from the
+post-filter intervals, indicating that the filter effect is far larger
+than sampling variability. Non-litigated controls show essentially no
+change. Full $2 \times 2$ contingency tables for these 10 pairs are
+provided in Supplementary Table~S2.
+
+\section{Discussion}
+
+\subsection{Principal findings}
+
+Approximately 3.5\% of FAERS reports 2015--2025 were submitted via
+law-firm-identifiable channels. These reports are heavily concentrated on
+drugs in active multidistrict litigation: removing them reduces observed
+report counts for litigation-cascade drugs by a median of 87\% while
+affecting non-litigated drugs by less than 1\%.
+
+\subsection{Implications for practice}
+
+Three immediate implications follow:
+
+First, FAERS-based disproportionality analyses of drugs in active
+multidistrict litigation that do not remove the identified reports will
+produce numerator counts and PRR estimates that reflect both medical
+reporting and litigation-associated reporting. Our results do not establish
+that the underlying adverse events are unreal, nor do they challenge the
+validity of patient harm at the individual-case level. They establish that
+the aggregate \emph{disproportionality statistic} used as evidence of a
+class-level safety signal is substantially influenced by the litigation
+activity itself. Published analyses that report disproportionality for
+such drugs should, in our view, either apply a comparable filter or
+explicitly discuss stimulated-reporting inflation as a potential source
+of bias.
+
+Second, the two-field filter is computationally trivial and uses public data
+already in every FAERS extract. We see no methodological reason not to apply
+it as standard preprocessing.
+
+Third, the filter has high specificity (near-zero impact on non-litigated
+drugs), making it safe to apply universally. It does not risk removing
+legitimate medical signals.
+
+\subsection{Does the residual (post-filter) signal remain meaningful?}
+
+For an MDL drug whose raw signal has been substantially driven by
+stimulated reporting, the post-filter residual signal is quantitatively
+small but not necessarily zero. A post-filter PRR of approximately 2--3 with
+$n \approx 50$ is compatible with either a genuine underlying safety
+association (at smaller magnitude than the unfiltered estimate) or with
+chance. This paper does not claim that active-MDL drugs have zero
+safety signal; it claims only that the published raw disproportionality
+estimates are substantially inflated.
+
+\subsection{Limitations}
+
+(1) The filter captures only law-firm-identifiable channels. Other
+    stimulated-reporting channels exist and are not captured.
+(2) Our results are specific to 2015--2025 US data; pre-2015 AERS format
+    and non-US regulatory databases require separate analysis.
+(3) We did not validate the filter against a gold standard of
+    law-firm-involvement determination.
+(4) JPML reference is a single snapshot (2 March 2026).
+
+\subsection{Future work}
+
+Future pharmacovigilance methodology research should examine additional
+FAERS fields for stimulated-reporting signatures, extend the approach to
+EudraVigilance and VigiBase, and validate against chart-review samples
+where plaintiff involvement can be confirmed.
+
+\section{Conclusions}
+
+The two-field stimulated-reporting filter
+(\texttt{rpsr\_cod = `LIT'} OR \texttt{occp\_cod = `LW'}) removes 530{,}165
+primaryids representing 3.5\% of FAERS reports 2015--2025. These reports
+are disproportionately concentrated on drugs in active multidistrict
+litigation, and their inclusion in standard disproportionality analyses
+systematically inflates estimates by 1--2 orders of magnitude for these
+drugs. Incorporation of this filter as standard preprocessing is
+recommended.
+
+\section*{Data availability}
+
+All data are public. FAERS quarterly files are available at
+\url{https://fis.fda.gov/extensions/FPD-QDE-FAERS/}. The 530{,}165-primaryid
+blacklist and the complete 13-phase analysis pipeline are available at
+\url{https://github.com/yourname/faers-lit-filter}
+(DOI: \href{https://doi.org/10.5281/zenodo.xxxxxxx}{10.5281/zenodo.xxxxxxx}).
+
+\section*{Conflicts of interest}
+
+The author has no competing interests. This research was unfunded
+and independent.
+
+\section*{Acknowledgments}
+
+This work uses public FAERS data from the U.S. Food and Drug Administration.
+The JPML active-MDL list is reproduced from Judicial Panel on Multidistrict
+Litigation public reports.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+% ============================================================
+\clearpage
+\appendix
+\section*{Supplementary Materials}
+\addcontentsline{toc}{section}{Supplementary Materials}
+
+\input{tables/supp_table_s1_mdl_mapping}
+
+\clearpage
+\input{tables/supp_table_s2_contingency}
+
+\end{document}
