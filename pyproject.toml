@@ -62,7 +62,7 @@ docs = [
 Homepage = "https://github.com/shizhigu/faers-lit-filter"
 Repository = "https://github.com/shizhigu/faers-lit-filter"
 Issues = "https://github.com/shizhigu/faers-lit-filter/issues"
-Paper = "https://doi.org/10.5281/zenodo.REPLACE"
+Paper = "https://doi.org/10.5281/zenodo.19603989"
 
 [project.scripts]
 faers-download = "src.pipeline.core_pipeline:main"

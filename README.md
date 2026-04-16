@@ -2,7 +2,7 @@
 
 **A two-field correction method that removes 530,165 law-firm-sourced primary reports from FDA FAERS disproportionality analysis, reducing observed signals for drugs in active multidistrict litigation by 75–100%.**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.xxxxxxx.svg)](https://doi.org/10.5281/zenodo.xxxxxxx)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19603989.svg)](https://doi.org/10.5281/zenodo.19603989)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Data: FAERS 2015-2025](https://img.shields.io/badge/data-FAERS%202015--2025-green.svg)](https://fis.fda.gov/extensions/FPD-QDE-FAERS/)
@@ -95,8 +95,8 @@ If you use this filter or the blacklist in your research, please cite:
                   for Disproportionality Analysis},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.xxxxxxx},
-  url          = {https://doi.org/10.5281/zenodo.xxxxxxx}
+  doi          = {10.5281/zenodo.19603989},
+  url          = {https://doi.org/10.5281/zenodo.19603989}
 }
 ```
 

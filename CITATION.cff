@@ -9,7 +9,8 @@ authors:
     orcid: "https://orcid.org/0009-0009-3036-2268"
 type: software
 repository-code: "https://github.com/shizhigu/faers-lit-filter"
-url: "https://doi.org/10.5281/zenodo.xxxxxxx"
+url: "https://doi.org/10.5281/zenodo.19603989"
+doi: "10.5281/zenodo.19603989"
 abstract: >
   The FDA Adverse Event Reporting System (FAERS) contains law-firm-sourced
   reports identifiable via two public fields: RPSR.rpsr_cod='LIT' and
