@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Data: FAERS 2015-2025](https://img.shields.io/badge/data-FAERS%202015--2025-green.svg)](https://fis.fda.gov/extensions/FPD-QDE-FAERS/)
-[![Reproducible](https://img.shields.io/badge/reproducible-yes-brightgreen.svg)](https://github.com/yourname/faers-lit-filter#reproducibility)
+[![Reproducible](https://img.shields.io/badge/reproducible-yes-brightgreen.svg)](https://github.com/shizhigu97/faers-lit-filter#reproducibility)
 
 ---
 
@@ -61,7 +61,7 @@ Entire analysis reproduces from raw FAERS quarterly ASCII files using only publi
 
 ```bash
 # 1. Install
-git clone https://github.com/REPLACE/faers-lit-filter
+git clone https://github.com/shizhigu97/faers-lit-filter
 cd faers-lit-filter
 pip install -e ".[dev]"
 
@@ -90,7 +90,7 @@ If you use this filter or the blacklist in your research, please cite:
 
 ```bibtex
 @misc{faers_litigation_filter_2026,
-  author       = {[Your Name]},
+  author       = {Shizhi Gu},
   title        = {FAERS Litigation-Reporting Filter: A Two-Field Correction
                   for Disproportionality Analysis},
   year         = {2026},
@@ -124,7 +124,7 @@ Blacklist (list of 530,165 primaryids): Public domain (derived from FDA public d
 
 ## Contact
 
-[Your Name] — independent researcher. Contact via GitHub issues or [your email].
+Shizhi Gu — independent researcher. Contact via GitHub issues or shizhigu97@gmail.com.
 
 ## Acknowledgments
 

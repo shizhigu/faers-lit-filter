@@ -9,7 +9,7 @@ description = "A two-field correction for litigation-sourced reporting in FAERS 
 readme = "README.md"
 license = {file = "LICENSE"}
 authors = [
-    {name = "REPLACE WITH YOUR NAME", email = "REPLACE WITH YOUR EMAIL"},
+    {name = "Shizhi Gu", email = "shizhigu97@gmail.com"},
 ]
 keywords = [
     "pharmacovigilance",
@@ -59,9 +59,9 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/REPLACE/faers-lit-filter"
-Repository = "https://github.com/REPLACE/faers-lit-filter"
-Issues = "https://github.com/REPLACE/faers-lit-filter/issues"
+Homepage = "https://github.com/shizhigu97/faers-lit-filter"
+Repository = "https://github.com/shizhigu97/faers-lit-filter"
+Issues = "https://github.com/shizhigu97/faers-lit-filter/issues"
 Paper = "https://doi.org/10.5281/zenodo.REPLACE"
 
 [project.scripts]

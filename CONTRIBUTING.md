@@ -36,4 +36,4 @@ Priority areas:
 
 ## Questions
 
-Open a GitHub issue or email [your email].
+Open a GitHub issue or email shizhigu97@gmail.com.
