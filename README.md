@@ -1,131 +1,106 @@
+<div align="center">
+
 # FAERS Litigation-Reporting Filter
 
-**A two-field correction method that removes 530,165 law-firm-sourced primary reports from FDA FAERS disproportionality analysis, reducing observed signals for drugs in active multidistrict litigation by 75–100%.**
+**A two-field filter that removes law-firm-sourced reports from FDA FAERS before disproportionality analysis, so that litigation cascades are not counted as independent safety signal.**
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19603989.svg)](https://doi.org/10.5281/zenodo.19603989)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Data: FAERS 2015-2025](https://img.shields.io/badge/data-FAERS%202015--2025-green.svg)](https://fis.fda.gov/extensions/FPD-QDE-FAERS/)
-[![Reproducible](https://img.shields.io/badge/reproducible-yes-brightgreen.svg)](https://github.com/shizhigu/faers-lit-filter#reproducibility)
+[![Tests and Build](https://github.com/shizhigu/faers-lit-filter/actions/workflows/test.yml/badge.svg)](https://github.com/shizhigu/faers-lit-filter/actions/workflows/test.yml)
+
+</div>
 
 ---
 
-## TL;DR
+## What it is
 
-FDA Adverse Event Reporting System (FAERS) disproportionality analysis is a standard pharmacovigilance method. Published analyses of drugs in active multidistrict litigation (MDL) routinely report elevated Proportional Reporting Ratios (PRR) as evidence of drug-associated harm. This repository demonstrates that **75–100% of those signals disappear after removing 530,165 primary reports flagged in two existing FAERS fields (`rpsr_cod='LIT'` and `occp_cod='LW'`) that identify law-firm-sourced reporting**.
+FAERS disproportionality analysis (PRR, ROR, IC025) is a standard pharmacovigilance method. When a drug enters multidistrict litigation (MDL), plaintiff law firms submit large batches of adverse-event reports, and those reports then show up in FAERS as elevated signal. Published analyses routinely cite that elevated PRR as evidence of harm, which double-counts the same litigation event as independent medical evidence.
 
-The two-field filter is computationally trivial, uses only publicly-available data, has near-zero false-positive impact on non-litigated drugs, and should be standard preprocessing in any FAERS disproportionality analysis. Current practice systematically over-counts litigation-cascade reports as independent safety evidence.
+FAERS already carries two fields that flag this. This repository uses both as a preprocessing filter:
 
-## What This Repository Contains
+```python
+# a report is litigation-sourced if either field is set
+stimulated = (rpsr_cod == "LIT") | (occp_cod == "LW")
+```
 
-- [`src/`](./src) — Python analysis pipeline (`pipeline/`, `analysis/`, `plotting/`)
-- [`paper/`](./paper) — LaTeX source + compiled PDF of the methodology paper, with 4 publication-quality figures
-- [`examples/`](./examples) — two minimal working scripts (reproduce Figure 2; apply filter to any drug)
-- [`docs/`](./docs) — Methodology, data-source documentation, FAQ
-- [`tests/`](./tests) — 33 unit tests for PRR, filter logic, and drug normalization (all pass)
+- `occp_cod == "LW"` in DEMO: the reporter's occupation is lawyer (the larger channel).
+- `rpsr_cod == "LIT"` in RPSR: the report source is litigation/solicited literature.
 
-## Key Findings
+The two criteria have near-zero overlap, so they capture two distinct submission paths. Across FAERS 2015 Q1 to 2025 Q4 the filter flags 530,165 primaryids (about 3.5% of the deduplicated case set): 524,456 from `LW` and 5,709 from `LIT`.
 
-### Finding 1 — Filter removes 530,165 primary reports (3.5% of 15M deduplicated cases)
-- `rpsr_cod='LIT'` (literature/solicitation via litigation source): 5,709 primaryids
-- `occp_cod='LW'` (reporter occupation = lawyer): 524,456 primaryids
-- Near-zero overlap; these capture two distinct submission channels
+The point of the paper is implementation, not a new concept. Stimulated reporting has been discussed for decades; the fields have been public since FAERS launched. What this does is apply them systematically, measure the per-drug impact, and check that the filter does not damage analyses of drugs without litigation.
 
-### Finding 2 — Litigated-drug signals collapse after filter
-For drugs in active JPML MDL dockets (March 2026 reference):
+## Results reported in the paper
 
-| Drug | Reaction | n raw | n filtered | Drop % | MDL |
-|------|----------|-------|-----------|--------|-----|
-| Medroxyprogesterone | Meningioma | 1,676 | 86 | **94.9%** | MDL-3140 |
-| Tenofovir Disoproxil | Bone Density Decreased | 5,329 | 20 | **99.6%** | Truvada state MDL |
-| Tenofovir Disoproxil | Chronic Kidney Disease | 3,951 | 45 | **98.9%** | Truvada state MDL |
-| Acetaminophen | Autism Spectrum Disorder | 2,136 | 1,387 | **35.1%** | MDL-3043 |
-| Risperidone | Gynaecomastia | 2,829 | 703 | **75.2%** | Risperdal cascade |
-| Pentosan Polysulfate | Maculopathy | 658 | 166 | **74.8%** | MDL-2973 |
+Signal counts before and after the filter, for drugs in active JPML dockets (March 2026 reference):
 
-### Finding 3 — Non-litigated-drug signals are preserved (filter is specific, not sensitive)
-For drugs without active litigation:
+| Drug | Reaction | n raw | n filtered | Drop |
+|------|----------|-------|-----------|------|
+| Medroxyprogesterone | Meningioma | 1,676 | 86 | 94.9% |
+| Tenofovir Disoproxil | Bone Density Decreased | 5,329 | 20 | 99.6% |
+| Tenofovir Disoproxil | Chronic Kidney Disease | 3,951 | 45 | 98.9% |
+| Risperidone | Gynaecomastia | 2,829 | 703 | 75.2% |
+| Pentosan Polysulfate | Maculopathy | 658 | 166 | 74.8% |
+| Acetaminophen | Autism Spectrum Disorder | 2,136 | 1,387 | 35.1% |
 
-| Drug | Reaction | n raw | n filtered | Drop % |
-|------|----------|-------|-----------|--------|
-| Mircera (Methoxy PEG Epoetin Beta) | Drug Hypersensitivity | 1,130 | 1,130 | **0.0%** |
-| Palbociclib | Second Primary Malignancy | 211 | 211 | **0.0%** |
-| Vedolizumab | Pregnancy | 725 | 724 | **0.1%** |
-| Infliximab | Lupus-like Syndrome | 371 | 371 | **0.0%** |
+For drugs without active litigation the same filter barely moves the counts: the median drop across 100 non-litigated controls is 0.2% (IQR 0.0 to 1.1%), and Palbociclib + second primary malignancy drops 0.0%. That specificity is the main evidence the filter is targeted rather than indiscriminate. Mann-Whitney U on the drop distributions, litigated (n=46) vs non-litigated (n=100): p < 0.001.
 
-Wilcoxon signed-rank test, litigated vs non-litigated drugs: W = 4,600, p < 0.001.
+The filter does not claim any drug is safe. It separates litigation-cascade inflow from independent medical reporting; residual post-filter signal is still real and should be judged on its own terms.
 
-## Reproducibility
+## Repository layout
 
-Entire analysis reproduces from raw FAERS quarterly ASCII files using only public data. Steps:
+- `src/pipeline/`: FAERS parsing, caseid deduplication, drug normalization, PRR computation (`core_pipeline.py`) and the two-field filter (`stimulated_filter.py`).
+- `src/analysis/`: JPML MDL cross-reference, per-quarter trajectories, scoring, ClinicalTrials audit.
+- `src/plotting/`: figure generation.
+- `paper/`: LaTeX source and compiled PDF of the preprint, plus four figures.
+- `docs/`: methodology, data sources, and an FAQ that covers the design decisions.
+- `examples/`: two small scripts (reproduce Figure 2, apply the filter to one drug).
+- `tests/`: unit tests for the PRR math, filter set logic, drug normalization, and the trials audit helpers.
+
+## Data and reproduction
+
+All inputs are public: FAERS quarterly ASCII extracts and the JPML pending-MDL list. No API keys, no paid data. See `docs/DATA_SOURCES.md` for URLs and file formats.
 
 ```bash
-# 1. Install
 git clone https://github.com/shizhigu/faers-lit-filter
 cd faers-lit-filter
 pip install -e ".[dev]"
+pytest tests/                       # runs without any FAERS download
 
-# 2. Download FAERS ASCII quarterly files to data/
-#    Script: scripts/download_faers.sh  (uses curl; no API key required)
-bash scripts/download_faers.sh
-
-# 3. Run the analysis pipeline (approximately 30-60 min on a laptop)
-python -m src.pipeline.core_pipeline          # PRR + dedup + normalize
-python -m src.pipeline.stimulated_filter      # apply two-field filter
-python -m src.analysis.mdl_classify           # cross-reference JPML
-python -m src.analysis.trajectory             # per-quarter time series
-
-# 4. Regenerate paper figures
-python -m src.plotting.make_figures
-
-# 5. Build paper PDF (requires TeX Live)
-cd paper && make
+# pipeline (after downloading FAERS ASCII files):
+python -m src.pipeline.core_pipeline        # dedup, normalize, PRR
+python -m src.pipeline.stimulated_filter    # apply the two-field filter
+python -m src.analysis.mdl_classify         # cross-reference JPML
+python -m src.plotting.make_figures         # regenerate figures
 ```
 
-The 530,165-primaryid blacklist is regenerated from scratch each run against the latest FAERS snapshot.
-
-## Citation
-
-If you use this filter or the blacklist in your research, please cite:
-
-```bibtex
-@misc{faers_litigation_filter_2026,
-  author       = {Shizhi Gu},
-  title        = {FAERS Litigation-Reporting Filter: A Two-Field Correction
-                  for Disproportionality Analysis},
-  year         = {2026},
-  publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.19603989},
-  url          = {https://doi.org/10.5281/zenodo.19603989}
-}
-```
-
-See [`CITATION.cff`](./CITATION.cff) for GitHub's citation widget, and [`paper/main.tex`](./paper/main.tex) for the full preprint.
+Note that this is research code released alongside the preprint, not a packaged tool. The pipeline modules currently hard-code input and output paths (`DATA_DIR` / `OUT_DIR` near the top of each file) to the author's local machine, so running end to end on your own data means editing those constants first. The bundled `scripts/download_faers.sh` fetches the 2023 to 2024 quarters; the full paper covers 2015 to 2025. The unit tests are self-contained and do not need any of this.
 
 ## Limitations
 
-Honestly documented:
+- The filter only catches these two fields. Consumer reports filed through law-firm websites without the `LW` or `LIT` flag, advocacy-group campaigns, and social-media reporting waves are not caught. The 3.5% figure is a floor.
+- No gold standard. There is no public roster of "this report came from a plaintiff firm," so validation rests on the filter's specificity and its alignment with JPML status, not on labeled ground truth.
+- Filter effect tracks active plaintiff-firm submission, not whether an MDL exists. Once an MDL ages or closes, reports migrate to non-lawyer channels and the measured drop shrinks: finasteride + erectile dysfunction (MDL filed 2011) drops only 0.2%, and acetaminophen + autism drops 35.1%, both well below the 87% median for active cascades.
+- Non-US databases (EudraVigilance, VigiBase) have different fields and would need their own equivalents.
 
-1. **Filter captures only two specific fields.** Other stimulated-reporting channels exist (consumer-via-attorney-website, advocacy-group campaigns, social media cascades) that are not captured. The 3.5% figure is a floor, not ceiling.
+## Citation
 
-2. **Effect may be lower on the most recent MDLs.** Acetaminophen-autism MDL 3043 was dismissed in 2023; after dismissal some reports migrated to parent-reporter channels, reducing observed filter impact from ~75% to 35%.
+```bibtex
+@misc{faers_litigation_filter_2026,
+  author    = {Shizhi Gu},
+  title     = {FAERS Litigation-Reporting Filter: A Two-Field Correction for Disproportionality Analysis},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.19603989},
+  url       = {https://doi.org/10.5281/zenodo.19603989}
+}
+```
 
-3. **Non-US regulatory databases not analyzed.** EudraVigilance and VigiBase have different field structures; filter equivalents need to be identified separately.
-
-4. **No gold-standard validation.** We do not have plaintiff law-firm public rosters or private-investigator-confirmed submissions against which to validate. The filter's specificity (near-zero drop on non-litigated drugs) is the main supporting evidence.
-
-5. **Interpretation of residual signals.** After filter application, residual signals for litigated drugs are smaller but nonzero. We do not claim these residual signals are pure noise; they represent the signal that exists independent of litigation cascades and should be evaluated by standard pharmacovigilance criteria.
+See `CITATION.cff` and `paper/main.tex` for the full preprint.
 
 ## License
 
-Code: [MIT License](./LICENSE).
-Documentation and paper: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/).
-Blacklist (list of 530,165 primaryids): Public domain (derived from FDA public data).
+Code: MIT (`LICENSE`). Documentation and paper: CC-BY-4.0. The primaryid blacklist derives from FDA public data.
 
-## Contact
-
-Shizhi Gu — independent researcher. Contact via GitHub issues or shizhigu97@gmail.com.
-
-## Acknowledgments
-
-This work uses public FAERS data from the U.S. Food and Drug Administration. The JPML active-MDL list is reproduced from the Judicial Panel on Multidistrict Litigation public reports.
+Contact: Shizhi Gu, via GitHub issues or shizhigu97@gmail.com.
